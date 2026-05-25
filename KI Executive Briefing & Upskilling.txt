@@ -1,1 +1,733 @@
 
+{
+  "name": "KI Executive Briefing & Upskilling",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "👥 Zielgruppe\n\n• Unternehmer\n• Führungskräfte\n• Business Teams\n• Nicht-technische Entscheider\n\nFokus:\n• KI-Trends\n• Business-Relevanz\n• Upskilling\n• Handlungsempfehlungen",
+        "height": 240,
+        "width": 304
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -128
+      ],
+      "id": "",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months",
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -1056,
+        496
+      ],
+      "id": "",
+      "name": "Monthly Trigger"
+    },
+    {
+      "parameters": {
+        "numberInputs": 7
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -304,
+        432
+      ],
+      "id": "",
+      "name": "Merge News Sources"
+    },
+    {
+      "parameters": {
+        "jsCode": "const daysBack = 30;\nconst cutoff = new Date();\ncutoff.setDate(cutoff.getDate() - daysBack);\n\nconst filtered = items.filter(item => {\n  const dateValue = item.json.isoDate || item.json.pubDate;\n  if (!dateValue) return false;\n\n  const articleDate = new Date(dateValue);\n  return !isNaN(articleDate) && articleDate >= cutoff;\n});\n\nreturn filtered;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -112,
+        512
+      ],
+      "id": "",
+      "name": "Filter Recent Content"
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "title",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        64,
+        512
+      ],
+      "id": "9abe59b7-686d-4994-b124-edda1819e196",
+      "name": "Remove Duplicate Articles"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        240,
+        512
+      ],
+      "id": "",
+      "name": "Aggregate Articles"
+    },
+    {
+      "parameters": {
+        "jsCode": "const learningResources = [\n  {\n    title: \"Microsoft AI-900\",\n    provider: \"Microsoft Learn\",\n    focus: \"Grundlagen zu KI, Azure AI Services und Enterprise-KI\",\n    audience: \"Führungskräfte, Business Professionals und Einsteiger\",\n    value: \"Hilft, KI-Projekte und Cloud-basierte KI-Lösungen besser einzuordnen.\",\n    link: \"https://learn.microsoft.com/en-us/certifications/azure-ai-fundamentals/\"\n  },\n  {\n    title: \"Google AI Essentials\",\n    provider: \"Google / Coursera\",\n    focus: \"Praktische KI-Grundlagen für den Arbeitsalltag\",\n    audience: \"Nicht-technische Teams, Manager und Fachbereiche\",\n    value: \"Gut geeignet, um Mitarbeitende schnell an produktive KI-Nutzung heranzuführen.\",\n    link: \"https://www.coursera.org/professional-certificates/google-ai-essentials\"\n  },\n  {\n    title: \"AI for Everyone\",\n    provider: \"DeepLearning.AI\",\n    focus: \"KI-Strategie, Chancen und Grenzen für Unternehmen\",\n    audience: \"Nicht-technische Entscheider und Führungskräfte\",\n    value: \"Hilft, KI nicht nur technisch, sondern strategisch zu verstehen.\",\n    link: \"https://www.deeplearning.ai/courses/ai-for-everyone/\"\n  },\n  {\n    title: \"AWS Machine Learning Learning Plan\",\n    provider: \"AWS\",\n    focus: \"Machine Learning und generative KI auf AWS\",\n    audience: \"Technische Teams und cloud-orientierte Unternehmen\",\n    value: \"Sinnvoll für Teams, die KI-Workloads praktisch in Cloud-Umgebungen umsetzen wollen.\",\n    link: \"https://aws.amazon.com/training/learn-about/machine-learning/\"\n  }\n];\n\nconst newsItems =\n  $json.items ||\n  $json.data ||\n  $json.articles ||\n  $json.output ||\n  [];\n\nconst formattedNews = newsItems\n  .slice(0, 12)\n  .map((item, index) => {\n    return `\n${index + 1}. ${item.title || \"No title\"}\nLink: ${item.link || item.url || \"No link\"}\nSummary: ${item.contentSnippet || item.content || item.summary || \"No summary available\"}\n`;\n  })\n  .join(\"\\n\");\n\nconst formattedResources = learningResources\n  .map((resource, index) => {\n    return `\n${index + 1}. ${resource.title}\nProvider: ${resource.provider}\nFocus: ${resource.focus}\nTarget audience: ${resource.audience}\nBusiness value: ${resource.value}\nLink: ${resource.link}\n`;\n  })\n  .join(\"\\n\");\n\nreturn [\n  {\n    json: {\n      prompt: `\nCreate a concise monthly German HTML email briefing.\n\nTitle:\n\"KI-Trends, Praxis & Lernimpulse – [current month] [current year]\"\n\nGoal:\n\nCreate a concise monthly German HTML briefing for companies, teams and decision-makers.\n\nPrioritization Rules:\n- Prioritize enterprise KI adoption, governance, regulation, automation and productivity impact.\n- Focus on strategic business implications for executives and decision-makers.\n- Prefer stories with operational, financial or organizational relevance.\n- Ensure balanced coverage across major KI ecosystems such as OpenAI, Microsoft, Google and AWS.\n- Deprioritize minor feature releases, developer tooling updates and low-impact announcements.\n- Avoid entertainment, viral news and startup hype unless clearly business-relevant.\n- Avoid generic business language and obvious summaries.\n- Provide concrete executive implications and operational consequences.\n- Include strategic interpretation, not only news summaries.\n- Explain why this matters specifically for companies and leadership teams.\n- Prefer practical management actions over abstract recommendations.\n- Write like a senior strategy advisor, not like a news reporter.\n- Critically evaluate vendor claims and announcements.\n- Do not present company announcements as objective market facts.\n- Distinguish between marketing claims and proven business impact.\n- Mention limitations, risks or open questions when relevant.\n- Prefer balanced analysis over optimistic summaries.\n\nCreate a section \"Lernimpuls des Monats\".\nEditorial stance:\n- Make a clear judgment on each story: high priority, monitor, or low immediate urgency.\n- Do not treat all stories as equally important.\n- Explain the urgency level briefly.\nPurpose:\nThis section should not be a generic list of courses.\nIt should identify one concrete capability that executives or teams should build based on the current news.\n\nSelect ONE main upskilling theme from the current briefing, for example:\n- KI-Governance\n- Vendor-Lock-in vermeiden\n- KI-Agenten verstehen\n- Prompting für Führungskräfte\n- KI-ROI bewerten\n- Datenschutzkonforme KI-Nutzung\n- Multi-Model-Strategien\n- Automatisierung von Workflows\n\nFor this section include:\n- Thema des Monats\n- Warum das für Unternehmen und Teams relevant ist\n- Welche Fähigkeit konkret aufgebaut werden sollte\n- Empfohlene Lernressource from the provided resources\n- Praktischer Nutzen für das Unternehmen\n- 1 konkrete Management-Aufgabe für diesen Monat\n\nUse only 1 primary learning resource.\nOptionally mention 1 additional resource if clearly useful.\n\nAvoid presenting all resources as a generic list.\nDo not recommend courses without explaining the strategic business relevance.\n\nOutput rules:\n- Write in German.\n- Use the term \"KI\", not \"AI\".\n- Output clean HTML only.\n- Do not use Markdown code fences.\n- Do not start the response with html markers or backticks.\n- Return raw HTML only.\n- Do not use Markdown syntax like **, ### or ---.\n- Use proper HTML headings, paragraphs, lists and clickable links.\n- Keep the briefing concise and easy to scan.\n- Do not use placeholders.\n- Use only the news articles and learning resources provided below.\n\nContent structure:\n1. Executive Summary\n   - 3 concise bullet points\n   - Format the Executive Summary as an HTML unordered list using <ul> and <li> tags.\n   - summarize the most important business implications\n   - focus on strategy, governance, productivity and enterprise impact\n   - each bullet maximum 18 words\n\n2. Short executive intro, maximum 2 sentences.\n \"Strategisch wichtigste KI-Entwicklungen\" with 3 to 5 relevant stories.\n3. For each story include:\n   - Kurzfassung\n   - Warum wichtig?\n   - Was tun?\n   - clickable source link with the text \"Quelle lesen\"\n   - strategic implication\n- business opportunity or risk\n- concrete management recommendation\nWhen summarizing a story, explain:\n- what is confirmed\n- what is still experimental\n- and where real business value is still uncertain.\n4. Prioritize:\n- enterprise adoption\n- governance\n- ROI\n- operational impact\n- workforce transformation\n- regulation\n- automation strategy\nAvoid overly technical feature announcements unless they have major business impact.\nFor each story include:\n- executive implication\n- business risk or opportunity\n- recommended management action\n5. Avoid entertainment, viral news or startup competition announcements unless clearly business-relevant.\n- Avoid sounding like a vendor marketing newsletter.\n- Prefer independent industry implications over product promotion.\n6. \"Lernimpuls des Monats\" section:\n   - choose one relevant upskilling theme based on the selected news\n   - explain why executives should understand it\n   - recommend one suitable learning resource from the provided resources\n   - include who it is for\n   - include practical business value\n   - include one concrete action leaders can assign this week\n   - include clickable learning link\n   - do not list all available resources\n7. End with one concise executive takeaway.\n\nNEWS ARTICLES:\n${formattedNews}\n\nUPSKILLING RESOURCES:\n${formattedResources}\n`\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        512
+      ],
+      "id": "",
+      "name": "Build Executive Prompt"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "={{$json.prompt}}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        576,
+        512
+      ],
+      "id": "",
+      "name": "Generate Executive Briefing",
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const content =\n  $json.output?.[0]?.content?.[0]?.text || \"\";\n\nconst errors = [];\n\n// Mindestlänge\nif (content.length < 1500) {\n  errors.push(\"Briefing zu kurz.\");\n}\n\n// HTML prüfen\nif (\n  !content.includes(\"<html\") &&\n  !content.includes(\"<h1\") &&\n  !content.includes(\"<p>\")\n) {\n  errors.push(\"Kein gültiges HTML erkannt.\");\n}\n\n// Markdown erkennen\nif (\n  content.includes(\"###\") ||\n  content.includes(\"**\") ||\n  content.includes(\"---\")\n) {\n  errors.push(\"Markdown statt HTML erkannt.\");\n}\n\n// Quellenlinks prüfen\nconst linkMatches = content.match(/href=/g) || [];\n\nif (linkMatches.length < 3) {\n  errors.push(\"Zu wenige Quellenlinks.\");\n}\n\n// Deutsche Sprache grob prüfen\nconst germanIndicators = [\n  \"Warum wichtig\",\n  \"Was tun\",\n  \"Zusammenfassung\",\n  \"Quelle lesen\",\n  \"Upskilling\"\n];\n\nconst foundGerman = germanIndicators.some(word =>\n  content.includes(word)\n);\n\nif (!foundGerman) {\n  errors.push(\"Inhalt scheint nicht deutsch genug zu sein.\");\n}\n\n// Ergebnis zurückgeben\nreturn [\n  {\n    json: {\n      approved: errors.length === 0,\n      errors,\n      html: content\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        864,
+        512
+      ],
+      "id": "bfed0e49-6291-4387-bb58-8a0daa6b8844",
+      "name": "Check Output Quality"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5358aeed-61bf-4873-8667-f49b56f51352",
+              "leftValue": "={{$json.approved}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1024,
+        512
+      ],
+      "id": "682a258b-8fb6-4798-9332-e3450f28ff09",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "KI Executive Briefing & Upskilling",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1248,
+        496
+      ],
+      "id": "4797e567-444c-4d30-a489-407d2b1fe663",
+      "name": "Create Gmail Draft",
+      "webhookId": "",
+      "notesInFlow": false,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -656,
+        800
+      ],
+      "id": "990087c4-cc47-4648-a095-8bfe4c1a916c",
+      "name": "MIT Technology Review"
+    },
+    {
+      "parameters": {
+        "url": "https://blogs.microsoft.com/ai/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -656,
+        96
+      ],
+      "id": "6b7a139b-4770-49de-ba7a-fe04420848a1",
+      "name": "Microsoft",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://aws.amazon.com/blogs/machine-learning/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -656,
+        240
+      ],
+      "id": "03e30ec1-4404-4a3e-a7c5-b414b5c9d27c",
+      "name": "AWS",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://blog.google/technology/ai/rss/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -656,
+        656
+      ],
+      "id": "37201ece-7020-4747-ac59-0a041751aaf1",
+      "name": "Google"
+    },
+    {
+      "parameters": {
+        "url": "https://openai.com/news/rss.xml",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -656,
+        512
+      ],
+      "id": "97c84b53-163b-476c-8234-6a26e4a3b15a",
+      "name": "OpenAI",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -656,
+        384
+      ],
+      "id": "22d514b9-5ec3-44d3-a7d1-68830e171261",
+      "name": "TechCrunch",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -656,
+        944
+      ],
+      "id": "f5dd7167-3e5b-4c0a-b8f8-e850225731a5",
+      "name": "The Verge AI"
+    },
+    {
+      "parameters": {
+        "content": " Monats-Trigger\n\nAutomatischer Start des\ngesamten KI-Research-\nund Reporting-Prozesses\n(hier am Monatsanfang)."
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1136,
+        304
+      ],
+      "id": "bf95f638-d7a2-4572-80f8-b11af4f31b29",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "Daten zusammenführen\n\nAlle gesammelten Inhalte\nwerden zentral konsolidiert\nund für die Analyse\nvorbereitet."
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        224
+      ],
+      "id": "0baf78ac-76cb-4334-9c9b-8cf651d9fe27",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "Inhalte filtern\n\nNur aktuelle und relevante\nKI-Entwicklungen werden\nberücksichtigt.\n\nVeraltete oder irrelevante\nBeiträge werden entfernt."
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        672
+      ],
+      "id": "c982e4f2-59e5-4116-be3a-a2b705c3478a",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "Duplikate entfernen\n\nDoppelte oder ähnliche\nArtikel werden erkannt,\nzusammengeführt und\neliminiert."
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        16,
+        336
+      ],
+      "id": "ffb15f1e-defb-426a-90e9-c156b115e366",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": " Prompt Engineering\n\nEin strukturierter Executive-\nPrompt steuert die\nmanagementgerechte\nAufbereitung der Inhalte."
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        368,
+        336
+      ],
+      "id": "7264de8c-795c-476a-b434-01bb0da58296",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "🎯 Ziel des Systems\n\nAus täglichen KI-News\nwerden strukturierte,\nstrategische und\numsetzbare Executive-\nInsights generiert."
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        224,
+        -128
+      ],
+      "id": "c647c0ec-f20b-417e-991f-7fda58d6d470",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "Executive Report\n\nAutomatische Erstellung\neines monatlichen:\n\nKI Executive Briefing\n& Upskilling Reports"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        704
+      ],
+      "id": "0fa0b1ba-fe75-48b1-8ac3-79eac7acc5b7",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "KI-Analyse\n\nDie wichtigsten Trends,\nRisiken, Chancen und\nstrategischen Entwicklungen\nwerden identifiziert."
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        176,
+        704
+      ],
+      "id": "cff88c22-7fb2-4541-b43d-c9c8ad3b273e",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "KI-News Quellen\n\nAutomatisierte Sammlung\nrelevanter KI-News aus:\n\n• OpenAI\n• Microsoft\n• AWS\n• Google\n• Anthropic\n• TechCrunch\n• MIT Technology Review\n• VentureBeat AI"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -880,
+        -96
+      ],
+      "id": "8ac30222-243d-483b-851b-cde184a4f669",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "Qualitätskontrolle\n\nPrüfung auf:\n\n• Klarheit\n• Relevanz\n• Executive-Tauglichkeit\n• Struktur\n• Qualität der Empfehlungen"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        688,
+        320
+      ],
+      "id": "f4a3e98e-6c43-483b-983c-4dd5564118f9",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "content": "Gmail Integration\n\nDer finale Report wird\nautomatisch als\nE-Mail-Entwurf erstellt\nund versandbereit vorbereitet."
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        320
+      ],
+      "id": "1714a7e9-299f-4482-a88e-f6e8a3898820",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "content": "📌 Executive Outcome & Business Value\n\nMonatliches KI Executive Briefing\nmit relevanten KI-Trends,\nBusiness-Insights,\nGovernance-Updates,\nUpskilling-Impulsen und\nkonkreten Empfehlungen\nfür Führungskräfte.",
+        "height": 176,
+        "width": 304
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        496,
+        -128
+      ],
+      "id": "eb72b265-47cd-450a-be52-6d197eecdd51",
+      "name": "Sticky Note12"
+    },
+    {
+      "parameters": {
+        "content": "Skalierbar & modular\n\nNeue Quellen, KI-Modelle\nund Automationen können\njederzeit ergänzt werden."
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -608,
+        -96
+      ],
+      "id": "275a1397-e2b1-4ab2-b42d-1a9d4ea9cda1",
+      "name": "Sticky Note13"
+    },
+    {
+      "parameters": {
+        "content": " Feedback-Schleife\n\nFalls Qualitätskriterien\nnicht erfüllt werden,\nwird der Report automatisch\noptimiert und erneut geprüft."
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        928,
+        656
+      ],
+      "id": "007dc99f-7d93-4965-9edd-bbded60b9d55",
+      "name": "Sticky Note14"
+    },
+    {
+      "parameters": {
+        "content": "Responsible AI & Governance\n\nBerücksichtigung von:\n• Compliance\n• Datenschutz\n• KI-Risiken\n• verantwortungsvoller KI-Nutzung"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        944,
+        320
+      ],
+      "id": "df869543-c5a7-4f8b-b9ec-cd93970961b3",
+      "name": "Sticky Note15"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Monthly Trigger": {
+      "main": [
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "TechCrunch",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "AWS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "The Verge AI",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Microsoft",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "MIT Technology Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge News Sources": {
+      "main": [
+        [
+          {
+            "node": "Filter Recent Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Recent Content": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicate Articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicate Articles": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Articles": {
+      "main": [
+        [
+          {
+            "node": "Build Executive Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Executive Prompt": {
+      "main": [
+        [
+          {
+            "node": "Generate Executive Briefing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Executive Briefing": {
+      "main": [
+        [
+          {
+            "node": "Check Output Quality",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Output Quality": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Create Gmail Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MIT Technology Review": {
+      "main": [
+        [
+          {
+            "node": "Merge News Sources",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "Microsoft": {
+      "main": [
+        [
+          {
+            "node": "Merge News Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AWS": {
+      "main": [
+        [
+          {
+            "node": "Merge News Sources",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Google": {
+      "main": [
+        [
+          {
+            "node": "Merge News Sources",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Merge News Sources",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "TechCrunch": {
+      "main": [
+        [
+          {
+            "node": "Merge News Sources",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "The Verge AI": {
+      "main": [
+        [
+          {
+            "node": "Merge News Sources",
+            "type": "main",
+            "index": 6
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "",
+  "meta": {
+    "instanceId": ""
+  },
+  "id": "",
+  "tags": []
+}
