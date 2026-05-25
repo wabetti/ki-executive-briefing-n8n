@@ -7,7 +7,25 @@ Automatisierter n8n-Workflow für strategische KI-Executive-Briefings, Managemen
 Der Workflow sammelt aktuelle KI-News aus führenden Quellen, bewertet deren Business-Relevanz und erstellt daraus ein professionelles Executive Briefing inklusive Lernimpuls des Monats.
 
 ---
+## Workflow Vorschau
 
+<img width="1620" height="741" alt="ai-executive-briefing-workflow png" src="https://github.com/user-attachments/assets/eff63d30-6fd2-49f9-a300-cf265a140282" />
+
+## Warum dieses Projekt?
+
+Führungskräfte stehen vor einer wachsenden Flut an KI-News,
+Tools und Hype-Themen.
+
+Dieses Projekt transformiert komplexe KI-Entwicklungen in
+managementrelevante Executive Insights mit Fokus auf:
+
+- Business-Relevanz
+- Governance
+- Produktivität
+- KI-Upskilling
+- strategische Entscheidungsfindung
+  
+---
 ## Überblick
 
 Dieses Projekt erstellt automatisch ein monatliches KI-Briefing für Unternehmen und Führungskräfte.
@@ -237,7 +255,7 @@ Der Fokus liegt auf:
 
 ## Lizenz
 
-Private / Internal Use
+Educational / Portfolio Project
 
 ---
 
