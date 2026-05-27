@@ -162,7 +162,7 @@
           },
           "conditions": [
             {
-              "id": "5358aeed-61bf-4873-8667-f49b56f51352",
+              "id": "",
               "leftValue": "={{$json.approved}}",
               "rightValue": "",
               "operator": {
@@ -235,7 +235,7 @@
         -656,
         96
       ],
-      "id": "6b7a139b-4770-49de-ba7a-fe04420848a1",
+      "id": "",
       "name": "Microsoft",
       "onError": "continueRegularOutput"
     },
@@ -265,7 +265,7 @@
         -656,
         656
       ],
-      "id": "37201ece-7020-4747-ac59-0a041751aaf1",
+      "id": "",
       "name": "Google"
     },
     {
